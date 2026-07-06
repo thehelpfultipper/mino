@@ -6,7 +6,7 @@ import shutil
 import uuid
 import numpy as np
 import requests
-from fastapi import FastAPI, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from redis import Redis
@@ -85,11 +85,27 @@ def get_conversation(conversation_id: str):
 
 
 @app.post("/upload")
-def upload_pdf(file: UploadFile):
-    destination = os.path.join(UPLOAD_FOLDER, file.filename)
-    with open(destination, "wb") as f:
-        shutil.copyfileobj(file.file, f)
-    return {"filename": file.filename, "status": "uploaded, indexing will pick it up shortly"}
+def upload_pdfs(files: list[UploadFile] = File(...)):
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+    uploaded = []
+    for file in files:
+        if not file.filename or not file.filename.lower().endswith(".pdf"):
+            raise HTTPException(status_code=400, detail=f"Only PDF files are accepted: {file.filename!r}")
+
+        filename = os.path.basename(file.filename)
+        destination = os.path.join(UPLOAD_FOLDER, filename)
+        with open(destination, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+        uploaded.append(filename)
+
+    if not uploaded:
+        raise HTTPException(status_code=400, detail="No files provided")
+
+    return {
+        "filenames": uploaded,
+        "status": "uploaded, indexing will pick them up shortly",
+    }
 
 
 @app.post("/ask")

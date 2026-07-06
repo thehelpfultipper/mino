@@ -45,6 +45,8 @@ services:
     depends_on:
       vector-db:
         condition: service_healthy
+    volumes:
+      - ./documents:/app/documents
     environment:
       - OLLAMA_HOST=http://host.docker.internal:11434
     secrets:

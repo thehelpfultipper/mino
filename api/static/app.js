@@ -32,16 +32,29 @@ document.getElementById("chatForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("fileInput").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
 
   const formData = new FormData();
-  formData.append("file", file);
+  for (const file of files) {
+    formData.append("files", file);
+  }
 
-  addMessage("assistant", `Uploading ${file.name}...`);
+  const label = files.length === 1 ? files[0].name : `${files.length} PDFs`;
+  addMessage("assistant", `Uploading ${label}...`);
+
   const res = await fetch("/upload", { method: "POST", body: formData });
   const data = await res.json();
-  addMessage("assistant", `${data.filename} uploaded — ${data.status}`);
+
+  if (!res.ok) {
+    addMessage("assistant", data.detail || "Upload failed.");
+    e.target.value = "";
+    return;
+  }
+
+  const names = data.filenames.join(", ");
+  addMessage("assistant", `${names} uploaded — ${data.status}`);
+  e.target.value = "";
 });
 
 initConversation();
