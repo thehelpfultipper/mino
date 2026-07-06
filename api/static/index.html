@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mino</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Mino</h1>
+      <label class="upload-btn">
+        Upload PDF
+        <input type="file" id="fileInput" accept="application/pdf" hidden>
+      </label>
+    </header>
+    <div id="chat"></div>
+    <form id="chatForm">
+      <input type="text" id="questionInput" placeholder="Ask Mino something..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ RUN useradd --create-home apiuser
 WORKDIR /app
 COPY --from=builder /root/.local /home/apiuser/.local
 COPY src/ ./src/
+COPY static/ ./static/
 USER apiuser
 ENV PATH=/home/apiuser/.local/bin:$PATH
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
