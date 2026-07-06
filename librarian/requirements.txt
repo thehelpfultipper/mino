@@ -1,0 +1,5 @@
+requests==2.31.0
+pypdf==4.0.1
+redis==5.0.1
+watchdog==4.0.0
+numpy==1.26.4

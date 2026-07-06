@@ -1,0 +1,61 @@
+services:
+  vector-db:
+    image: redis/redis-stack:latest
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+    volumes:
+      - vector_data:/data
+
+  librarian:
+    build: ./librarian
+    develop:
+      watch:
+        - path: ./librarian/src
+          action: sync
+          target: /app/src
+        - path: ./librarian/requirements.txt
+          action: rebuild
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
+    networks:
+      - internal
+    depends_on:
+      - vector-db
+    volumes:
+      - ./documents:/app/documents
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - REDIS_HOST=vector-db
+
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    networks:
+      - internal
+    depends_on:
+      vector-db:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    secrets:
+      - ollama_token
+    
+secrets:
+  ollama_token:
+    file: ./secrets/ollama_token.txt
+
+volumes:
+  vector_data:
+
+networks:
+  internal:
