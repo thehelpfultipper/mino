@@ -13,4 +13,4 @@ COPY src/ ./src/
 COPY static/ ./static/
 USER apiuser
 ENV PATH=/home/apiuser/.local/bin:$PATH
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "300"]

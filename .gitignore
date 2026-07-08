@@ -1,4 +1,5 @@
 .env
+.mino-installed
 secrets/
 __pycache__/
 *.pyc

@@ -1,6 +1,11 @@
 services:
   vector-db:
     image: redis/redis-stack:latest
+    stop_grace_period: 10s
+    environment:
+      # AOF persists each write so chat deletes and new conversations survive
+      # container restarts. RDB-only mode reloads a stale dump.rdb snapshot.
+      - REDIS_ARGS=--appendonly yes --appendfsync everysec --save 60 1
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -10,17 +15,25 @@ services:
     networks:
       - internal
     volumes:
+      # Persists parsed chunks, indexing metadata, and chat history across restarts.
+      # Use `docker compose down` to keep this data; `docker compose down -v` wipes it.
       - vector_data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   librarian:
     build: ./librarian
-    develop:
-      watch:
-        - path: ./librarian/src
-          action: sync
-          target: /app/src
-        - path: ./librarian/requirements.txt
-          action: rebuild
     deploy:
       resources:
         limits:
@@ -29,12 +42,16 @@ services:
     networks:
       - internal
     depends_on:
-      - vector-db
+      vector-db:
+        condition: service_started
+      ollama:
+        condition: service_healthy
     volumes:
       - ./documents:/app/documents
     environment:
-      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_HOST=http://ollama:11434
       - REDIS_HOST=vector-db
+      - EMBED_MODEL=${EMBED_MODEL:-nomic-embed-text}
 
   api:
     build: ./api
@@ -45,19 +62,19 @@ services:
     depends_on:
       vector-db:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     volumes:
       - ./documents:/app/documents
     environment:
-      - OLLAMA_HOST=http://host.docker.internal:11434
-    secrets:
-      - ollama_token
-    
-secrets:
-  ollama_token:
-    file: ./secrets/ollama_token.txt
+      - OLLAMA_HOST=http://ollama:11434
+      - REDIS_HOST=vector-db
+      - CHAT_MODEL=${CHAT_MODEL:-gemma4}
+      - EMBED_MODEL=${EMBED_MODEL:-nomic-embed-text}
 
 volumes:
   vector_data:
+  ollama_data:
 
 networks:
   internal:

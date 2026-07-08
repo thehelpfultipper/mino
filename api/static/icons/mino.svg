@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Mino">
+  <circle cx="50" cy="50" r="47" fill="none" stroke="#5ec4e8" stroke-width="2.5"/>
+  <path d="M34 30 L28 14 L39 26 Z" fill="#5ec4e8"/>
+  <path d="M66 30 L72 14 L61 26 Z" fill="#5ec4e8"/>
+  <ellipse cx="50" cy="55" rx="27" ry="31" fill="#f4f4f4" stroke="#d0d0d0" stroke-width="1.2"/>
+  <ellipse cx="22" cy="58" rx="5" ry="7.5" fill="#f4f4f4" stroke="#d0d0d0" stroke-width="1"/>
+  <ellipse cx="78" cy="58" rx="5" ry="7.5" fill="#f4f4f4" stroke="#d0d0d0" stroke-width="1"/>
+  <rect x="33" y="38" width="34" height="28" rx="9" fill="#e6e6e6"/>
+  <circle cx="42" cy="51" r="4.8" fill="#3d3d3d"/>
+  <circle cx="58" cy="51" r="4.8" fill="#3d3d3d"/>
+  <circle cx="43.5" cy="49.5" r="1.4" fill="#fff"/>
+  <circle cx="59.5" cy="49.5" r="1.4" fill="#fff"/>
+  <path d="M42 58 Q50 63.5 58 58" fill="none" stroke="#3d3d3d" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M42 74 L42 66 L46 70 L50 64 L54 70 L58 66 L58 74 Z" fill="#5ec4e8"/>
+</svg>
